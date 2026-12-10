@@ -69,7 +69,7 @@ key frames, speaker labels), re-typeset as a book:
   Illustrations are the EPUB's captures; those under 300 dpi at their printed size are enlarged
   smoothly to 300 dpi (no added detail)
 
-Before upload, fill in `PUB` at the top of `scripts/build_print.py` (publisher, ISBN, year).
+Publisher, ISBN and edition year live in `scripts/book_meta.py`, shared by the interior and the cover.
 The build lists any placeholder left.
 
 **Cover size** (KDP, cream paper, 403 pages): spine 403 × 0.0025 in = 1.008 in; full wrap with

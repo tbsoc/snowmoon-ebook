@@ -30,7 +30,8 @@ def curly(t):
 
 BLURB = curly((Path(__file__).resolve().parent / "cover_blurb.txt").read_text(encoding="utf-8").strip())
 
-TITLE, AUTHOR = "Snowmoon", "Vitalik Buterin"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from book_meta import TITLE, AUTHOR, PUB
 TRIM_W, TRIM_H, BLEED = 6.0, 9.0, 0.125
 CALIPER = {"cream": 0.0025, "white": 0.002252}[PAPER]  # KDP, inches per page (B&W)
 SAFE = 0.25          # keep text this far inside the trim (KDP's minimum is 0.125 in)
@@ -177,11 +178,47 @@ def fit_title(width, ls_em=0.14):
 
 TITLE_SIZE, TITLE_LS = fit_title(TRIM_W - 2 * SAFE - 0.7)
 
+def text_len(text, font_file, size, ls):
+    from PIL import ImageFont
+    f = ImageFont.truetype(str(FONTS / font_file), 1000)
+    return f.getlength(text) / 1000 * size + ls * (len(text) - 1)
+
+def spine_text():
+    """Spine lines placed along its length (inches from the top trim), measured with the real fonts."""
+    t_size = min(0.27, SPINE * 0.36)
+    lines = [(TITLE.upper(), "Snow Serif", "EBGaramond-Regular.ttf", t_size, 0.07),
+             (AUTHOR.upper(), "Snow Sans", "Inter-Regular.otf", t_size * 0.5, 0.05)]
+    imprint = PUB["publisher"]
+    starts, y = [], 1.55
+    for text, fam, file, size, ls in lines:
+        starts.append(y)
+        y += text_len(text, file, size, ls) + 0.5
+    out = [(text, fam, size, ls, st) for (text, fam, file, size, ls), st in zip(lines, starts)]
+    cx = X_SPINE + SPINE / 2
+    foot = []
+    if "[" not in imprint:
+        # imprint set across the foot of the spine, one word per line, as publishers place their mark
+        words = imprint.upper().split()
+        size, ls, lead = 0.072, 0.02, 0.105
+        widest = max(text_len(w, "Inter-Regular.otf", size, ls) for w in words)
+        if widest > SPINE - 2 * SPINE_SAFE:
+            print("warning: imprint is wider than the spine's safe area")
+        y_last = BLEED + TRIM_H - SAFE - 0.02
+        top = y_last - lead * (len(words) - 1)
+        if top - size < BLEED + y + 0.1:
+            print("warning: spine text does not fit above the imprint")
+        foot = [f'<text x="{cx + ls / 2:.4f}" y="{top + i * lead:.4f}" font-family="Snow Sans" font-size="{size}" '
+                f'letter-spacing="{ls}" text-anchor="middle" fill="{INK}">{html.escape(w)}</text>'
+                for i, w in enumerate(words)]
+    return "\n".join(foot + [
+        f'<text transform="translate({cx:.4f},{BLEED + st:.4f}) rotate(90)" x="0" y="0" font-family="{fam}" '
+        f'font-size="{size:.4f}" letter-spacing="{ls}" fill="{INK}" dominant-baseline="central">{html.escape(text)}</text>'
+        for text, fam, size, ls, st in out])
+
 def artwork():
     text, text_end = back_text()
     if text_end > BLEED + TRIM_H - BARCODE_INSET - BARCODE_H - 0.6:
         print("warning: back-cover text runs into the barcode/notice area; shorten cover_blurb.txt")
-    spine_title = min(0.27, SPINE * 0.36)
     notice_y = BLEED + TRIM_H - SAFE - 0.12
     return f"""
 <rect width="{W}" height="{H}" fill="{PAPER}"/>
@@ -195,13 +232,9 @@ def artwork():
 <text x="{FRONT_CX + 0.03}" y="{BLEED + TRIM_H - 0.85}" font-family="Snow Sans" font-size="0.15" letter-spacing="0.06"
       text-anchor="middle" fill="{INK}">VITALIK BUTERIN</text>
 
-<!-- spine: reads top to bottom, with a small vote ring at the head -->
+<!-- spine: reads top to bottom: vote ring, title, author, imprint at the foot -->
 {ring(X_SPINE + SPINE / 2, BLEED + 0.75, SPINE * 0.26, SPINE * 0.034, SPINE * 0.011)}
-<g transform="translate({X_SPINE + SPINE / 2},{BLEED + TRIM_H / 2 + 0.35}) rotate(90)" fill="{INK}"
-   text-anchor="middle" dominant-baseline="central">
-  <text x="-1.45" y="0" font-family="Snow Serif" font-size="{spine_title:.3f}" letter-spacing="0.07">SNOWMOON</text>
-  <text x="1.75" y="0" font-family="Snow Sans" font-size="{spine_title * 0.5:.3f}" letter-spacing="0.05">VITALIK BUTERIN</text>
-</g>
+{spine_text()}
 
 <!-- back -->
 <g font-family="Snow Serif" fill="{INK}">

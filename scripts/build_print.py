@@ -9,7 +9,7 @@ grayscale-safe illustrations, chapter 4 key frames, glyph images, speaker labels
 so this script only re-typesets it as a book: mirrored margins, running heads,
 chapters on right-hand pages, front matter, and the GPL at the back.
 
-Publisher details live in PUB below; anything left in [brackets] is a placeholder
+Publisher details live in PUB in book_meta.py; anything left in [brackets] is a placeholder
 and the build prints a warning for it.
 """
 import io, os, re, sys, zipfile, html
@@ -22,14 +22,8 @@ FONTS = Path(__file__).resolve().parent / "fonts"
 EPUB, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 (OUT / "images").mkdir(parents=True, exist_ok=True)
 
-TITLE, AUTHOR = "Snowmoon", "Vitalik Buterin"
-SOURCE_URL = "https://vitalik.eth.limo/snowmoon/"
-REPO_URL = "https://github.com/tbsoc/snowmoon-ebook"
-PUB = {
-    "publisher": "[Publisher name]",
-    "isbn": "[ISBN]",
-    "edition": "First print edition, [year]",
-}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from book_meta import TITLE, AUTHOR, SOURCE_URL, REPO_URL, PUB
 
 # Trim, margins (KDP: gutter >= 0.625 in for 301-500 pages), type
 TRIM_W, TRIM_H = 6, 9
