@@ -5,6 +5,6 @@ SOURCE_URL = "https://vitalik.eth.limo/snowmoon/"
 REPO_URL = "https://github.com/tbsoc/snowmoon-ebook"
 PUB = {
     "publisher": "Bread Cooperative Publishing",
-    "isbn": "[ISBN]",
+    "isbn": "",  # empty: the copyright page leaves the ISBN line out (KDP accepts this)
     "edition": "First print edition, 2026",
 }

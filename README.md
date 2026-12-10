@@ -52,7 +52,7 @@ a 5.6:1 contrast ratio against the page.
 ## Print edition (draft)
 
 [`print/snowmoon-interior.pdf`](print/snowmoon-interior.pdf) is the interior for a print-on-demand
-paperback: 6×9 in, black-and-white on cream paper, 403 pages. It is built from the black-and-white
+paperback: 6×9 in, black-and-white on cream paper, 404 pages (padded to an even count). It is built from the black-and-white
 EPUB, so it carries the same adaptations (black-on-white screens, shape-coded diagrams, chapter 4
 key frames, speaker labels), re-typeset as a book:
 
@@ -72,8 +72,8 @@ key frames, speaker labels), re-typeset as a book:
 Publisher, ISBN and edition year live in `scripts/book_meta.py`, shared by the interior and the cover.
 The build lists any placeholder left.
 
-**Cover size** (KDP, cream paper, 403 pages): spine 403 × 0.0025 in = 1.008 in; full wrap with
-0.125 in bleed = 13.258 × 9.25 in. Re-check in KDP's cover calculator with the final page count,
+**Cover size** (KDP, cream paper, 404 pages): spine 404 × 0.0025 in = 1.010 in; full wrap with
+0.125 in bleed = 13.26 × 9.25 in. Re-check in KDP's cover calculator with the final page count,
 and use IngramSpark's own template there (its paper is a different thickness).
 
 ### Cover

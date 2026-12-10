@@ -331,7 +331,7 @@ chapter&#160;4 is shown as key frames.</p>
 are available at {REPO_URL}.</p>
 <p>Set in EB Garamond, with JetBrains Mono, Inter and TeX Gyre Chorus.</p>
 <p>Published by {ph(PUB["publisher"])}<br/>
-ISBN {ph(PUB["isbn"])}<br/>
+{f'ISBN {ph(PUB["isbn"])}<br/>' if PUB["isbn"] else ""}
 {ph(PUB["edition"])}</p>
 """
 
@@ -368,6 +368,12 @@ for base, dpi in write_images():
 from weasyprint import HTML
 pdf_path = OUT / "snowmoon-interior.pdf"
 HTML(OUT / "interior.html", base_url=str(OUT) + "/").write_pdf(pdf_path)
-from pypdf import PdfReader
+from pypdf import PdfReader, PdfWriter
+reader = PdfReader(pdf_path)
+if len(reader.pages) % 2:
+    # printers bind in leaves: pad to an even count with a blank last page
+    w = PdfWriter(clone_from=reader)
+    w.add_blank_page(width=TRIM_W * 72, height=TRIM_H * 72)
+    w.write(pdf_path)
 pages = len(PdfReader(pdf_path).pages)
 print(f"{pdf_path}: {pages} pages")
