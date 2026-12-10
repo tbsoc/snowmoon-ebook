@@ -4,3 +4,5 @@ venv/
 __pycache__/
 work/
 .claude/
+print/interior.html
+print/images/

@@ -17,6 +17,7 @@ same license, including the build scripts.
 | [`snowmoon.pdf`](snowmoon.pdf) | 6×9 in book layout with page numbers and chapter bookmarks |
 | [`snowmoon-complete.html`](snowmoon-complete.html) | All chapters on one page, with linked contents and dark-mode toggle |
 | [`html/`](html/index.html) | The author's original chapter pages, one per chapter, with a contents page |
+| [`print/snowmoon-interior.pdf`](print/snowmoon-interior.pdf) | **Draft** print-on-demand interior: 6×9 in, B&W, cream paper (see [Print edition](#print-edition-draft)) |
 | [`guide.html`](guide.html) | Interactive reader's guide: characters, world, themes, timeline, glossary, with each chapter's summary hidden behind click-to-reveal spoiler protection in the timeline. Built by `scripts/build_guide.py` from `scripts/guide_template.html` and `scripts/guide_data/` |
 
 ### Black-and-white EPUB
@@ -47,6 +48,38 @@ Same structure, but keeps the original hues: each speaker's dialogue color, colo
 and labels in the screens, tinted screen backgrounds, chapter 8's green/red vote circles
 and diagram colors. All colors are darkened in OKLab (hue preserved) so text keeps at least
 a 5.6:1 contrast ratio against the page.
+
+## Print edition (draft)
+
+[`print/snowmoon-interior.pdf`](print/snowmoon-interior.pdf) is the interior for a print-on-demand
+paperback: 6×9 in, black-and-white on cream paper, 403 pages. It is built from the black-and-white
+EPUB, so it carries the same adaptations (black-on-white screens, shape-coded diagrams, chapter 4
+key frames, speaker labels), re-typeset as a book:
+
+- EB Garamond 11.25 pt, mirrored margins (inside 0.85 in, outside 0.6 in; KDP asks for at least
+  0.625 in inside at 301–500 pages), running heads (title on left pages, chapter on right), every
+  chapter opening on a right-hand page, numbering from 1 at chapter 1
+- front matter: half title, title page, copyright page (GPL notice, statement that this is an
+  independent modified edition, links to the original and to this repository as the source),
+  the author's "About this book" note, a note on this edition, contents with page numbers
+- the full GPL v3 at the back, as the license requires for every copy
+- typographic quotes and dashes in the prose (`"` → “ ”, `'` → ‘ ’, spaced ` - ` → ` – `);
+  in-story screens keep straight quotes. The words are otherwise identical to the EPUB
+- every font embedded ([`scripts/fonts/`](scripts/fonts/README.md)), all content grayscale.
+  Illustrations are the EPUB's captures; those under 300 dpi at their printed size are enlarged
+  smoothly to 300 dpi (no added detail)
+
+Before upload, fill in `PUB` at the top of `scripts/build_print.py` (publisher, ISBN, year).
+The build lists any placeholder left.
+
+**Cover size** (KDP, cream paper, 403 pages): spine 403 × 0.0025 in = 1.008 in; full wrap with
+0.125 in bleed = 13.258 × 9.25 in. Re-check in KDP's cover calculator with the final page count,
+and use IngramSpark's own template there (its paper is a different thickness).
+
+```bash
+pip install -r scripts/requirements.txt
+python scripts/build_print.py snowmoon.epub print
+```
 
 ## Rebuilding
 
