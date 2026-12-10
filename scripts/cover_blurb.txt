@@ -1,7 +1,9 @@
-Gladias is close to finishing his training in the Order of Steering, the semi-anonymous body whose taxes and subsidies shape daily life in Veridia. A stranger who somehow knows he belongs to the Order asks to meet him. The stranger believes the system nudges people far too much. He wants Gladias to turn it against itself.
+Gladias has a secret job. He is training to join the Order of Steering, the semi-anonymous body that sets Veridia's taxes, down to how much a heavy-metal band should pay for its effect on the public. Members keep their identities hidden. Anyone who unmasks one can claim a bounty.
 
-In Dzego, a nation that lost a war a century ago, people coordinate less through their government than through anonymous cryptographic networks and secret societies. Zei is a teenage prodigy at Minpentai, a physics-based strategy game. He hopes to win enough prize money to buy his mother a new computer. Then his school is attacked.
+So when an anonymous stranger messages Gladias to say he knows about the Order, Gladias braces for the worst. The stranger isn't after the bounty. He wants Gladias to rise through the Order and vote to delete the rules it runs on.
 
-As pressure from the Arctic Empire grows, Snowmoon asks what lets a society be both free and strong. It is political science fiction full of experiments in governance, including quadratic voting and public-goods funding. It also treats privacy as civic infrastructure.
+In Dzego, under steady attack from the Arctic Empire, the national motto is "grow roots, no head." The country has no famous leaders, keeps its factories small and scattered, and coordinates through anonymous cryptographic networks. Zei, a teenage prodigy at the strategy game Minpentai, goes to a university that announces where each class will meet by encrypted broadcast. Partway through one lesson, an explosion hits the room where the class was first scheduled. Debris breaks Zei's arm.
 
-Vitalik Buterin is a programmer and writer best known as the co-founder of Ethereum. Snowmoon is his first novel.
+As the Arctic Empire's pressure grows, the two stories begin to meet. Snowmoon follows societies trying new ways to govern themselves, such as choosing officials by cryptographic lottery and building privacy into everyday life. It asks what it takes for a free country to stay strong enough to survive.
+
+Vitalik Buterin co-founded Ethereum and has written for years about cryptography, voting and public goods. Snowmoon is his first novel.
