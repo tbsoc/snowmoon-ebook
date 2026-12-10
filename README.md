@@ -76,9 +76,25 @@ The build lists any placeholder left.
 0.125 in bleed = 13.258 × 9.25 in. Re-check in KDP's cover calculator with the final page count,
 and use IngramSpark's own template there (its paper is a different thickness).
 
+### Cover
+
+`scripts/build_cover.py` reads the interior's page count, sizes the spine for KDP paper, and writes:
+
+| File | What it is |
+|---|---|
+| [`print/cover-template.pdf`](print/cover-template.pdf) | Blank full wrap at exact size with trim, bleed, safe-area, spine-fold and barcode-area guides, for a designer |
+| [`print/cover-draft.pdf`](print/cover-draft.pdf) | Draft type-led cover (night sky, full moon, snow), vector with fonts embedded, uploadable to KDP as is |
+| [`print/cover-draft-guides.png`](print/cover-draft-guides.png) | Preview of the draft with the guides overlaid |
+| [`print/cover-front.png`](print/cover-front.png) | Front panel only, 150 dpi, for listings and sharing |
+
+The back-cover text is in [`scripts/cover_blurb.txt`](scripts/cover_blurb.txt) (paragraphs separated
+by a blank line); it also works as the store description. The back cover leaves the lower right
+empty for the barcode KDP adds.
+
 ```bash
 pip install -r scripts/requirements.txt
 python scripts/build_print.py snowmoon.epub print
+python scripts/build_cover.py print/snowmoon-interior.pdf print   # add "white" for white paper
 ```
 
 ## Rebuilding
