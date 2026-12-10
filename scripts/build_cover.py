@@ -4,20 +4,31 @@
 
 Reads the page count from the interior to size the spine (KDP paper thickness), then writes:
   print/cover-template.pdf  blank wrap with trim, bleed, safe-area, spine and barcode guides
-  print/cover-draft.pdf     type-led draft cover (vector, fonts embedded), ready for KDP
+  print/cover-draft.pdf     duotone draft cover (navy on cream, vote-ring moon), vector, fonts embedded
   print/cover-draft-guides.png / cover-front.png  previews (guides overlaid / front panel only)
 
 IngramSpark uses a different paper thickness: generate its template from Ingram's cover
 calculator and move the artwork onto it rather than reusing this file as-is.
 """
-import os, sys, math, random, html
+import os, sys, math, html
 from pathlib import Path
 from pypdf import PdfReader
 
 INTERIOR, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 PAPER = sys.argv[3] if len(sys.argv) > 3 else "cream"
 FONTS = Path(__file__).resolve().parent / "fonts"
-BLURB = (Path(__file__).resolve().parent / "cover_blurb.txt").read_text(encoding="utf-8").strip()
+def curly(t):
+    """Typographic quotes, as in the interior: a quote opens after a space or at the start."""
+    out, prev = [], " "
+    for ch in t:
+        if ch == '"':
+            ch = "\u201c" if prev.isspace() or prev in "([" else "\u201d"
+        elif ch == "'":
+            ch = "\u2018" if prev.isspace() or prev in "([" else "\u2019"
+        out.append(ch); prev = ch
+    return "".join(out)
+
+BLURB = curly((Path(__file__).resolve().parent / "cover_blurb.txt").read_text(encoding="utf-8").strip())
 
 TITLE, AUTHOR = "Snowmoon", "Vitalik Buterin"
 TRIM_W, TRIM_H, BLEED = 6.0, 9.0, 0.125
@@ -97,71 +108,63 @@ def guides(label=True):
           f"Full cover {W:.3f}\" x {H:.3f}\" incl. bleed. Recheck with KDP's cover calculator if the page count changes.", 0.1, fill="#444")
     return "\n".join(g)
 
-# ---------- artwork ----------
-SKY_TOP, SKY_LOW, GROUND = "#0b1526", "#1c3150", "#dfe7ef"
-MOON_CX, MOON_CY, MOON_R = X_FRONT + TRIM_W / 2, BLEED + 2.75, 1.05
+# ---------- artwork: two inks, navy on cream ----------
+PAPER, INK = "#efe9dc", "#1e2d4a"
 TEXT_LEFT, TEXT_RIGHT = X_BACK + SAFE + 0.25, X_SPINE - SAFE - 0.25
-BLURB_TOP = BLEED + 1.0
+BLURB_TOP = BLEED + 0.95
+FRONT_CX = X_FRONT + TRIM_W / 2
 
-def snow(rng):
-    """Deterministic snowfall: small dots, sparser and dimmer behind the back-cover text."""
-    dots = []
-    for _ in range(1400):
-        x, y = rng.uniform(0, W), rng.uniform(0, H - 1.0)
-        r = rng.choice([0.008, 0.011, 0.015, 0.02, 0.026])
-        o = rng.uniform(0.25, 0.85)
-        if TEXT_LEFT - 0.2 < x < TEXT_RIGHT + 0.2 and BLURB_TOP - 0.3 < y < BLEED + 6.6:
-            if rng.random() < 0.65:
-                continue
-            o *= 0.45
-        if (x - MOON_CX) ** 2 + (y - MOON_CY) ** 2 < (MOON_R + 0.03) ** 2:
-            continue
-        if X_SPINE < x < X_FRONT:
-            continue  # spine lettering fills it
-        # keep flakes off the front-cover lettering
-        if abs(x - MOON_CX) < TRIM_W / 2 - SAFE and any(a < y - BLEED < b for a, b in ((4.72, 5.45), (5.95, 6.22), (6.75, 7.08))):
-            continue
-        dots.append(f'<circle cx="{x:.3f}" cy="{y:.3f}" r="{r}" fill="#fff" fill-opacity="{o:.2f}"/>')
-    return "\n".join(dots)
+# Chapter 8's acceptance vote, drawn the way the B&W edition draws it: filled = green, hollow = red.
+# Here the ring doubles as the full moon.
+VOTE_RING = [1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0]
 
-def ground():
-    """Low snowy hills along the bottom of the whole wrap."""
-    base = H - 1.05
-    pts = []
-    x = 0.0
-    rng = random.Random(7)
-    while x <= W + 0.5:
-        pts.append((x, base + 0.18 * math.sin(x * 0.9) + 0.1 * math.sin(x * 2.3 + 1) + rng.uniform(-0.004, 0.004)))
-        x += 0.06
-    d = "M0 " + f"{H}" + "".join(f" L{px:.3f} {py:.3f}" for px, py in pts) + f" L{W} {H} Z"
-    far = "M0 " + f"{H}" + "".join(f" L{px:.3f} {py - 0.32 + 0.12 * math.sin(px * 1.4 + 2):.3f}" for px, py in pts) + f" L{W} {H} Z"
-    return (f'<path d="{far}" fill="#9fb2c8" fill-opacity="0.35"/>'
-            f'<path d="{d}" fill="url(#groundGrad)"/>')
-
-def blurb_paras():
-    """Lay out the blurb as SVG text lines (WeasyPrint's SVG has no text wrapping)."""
-    from PIL import ImageFont
-    font = ImageFont.truetype(str(FONTS / "EBGaramond-Regular.ttf"), 1000)
-    size, lead = 0.155, 0.235
-    width = TEXT_RIGHT - TEXT_LEFT
-    lines = []
-    for para in BLURB.split("\n\n"):
-        words, cur = para.split(), ""
-        for w in words:
-            trial = f"{cur} {w}".strip()
-            if font.getlength(trial) / 1000 * size > width and cur:
-                lines.append(cur); cur = w
-            else:
-                cur = trial
-        lines.append(cur)
-        lines.append("")
-    out, y = [], BLURB_TOP
-    for ln in lines:
-        if ln:
-            out.append(f'<text x="{TEXT_LEFT}" y="{y:.3f}">{html.escape(ln)}</text>')
-            y += lead
+def ring(cx, cy, R, dot, stroke):
+    out = []
+    n = len(VOTE_RING)
+    for i, filled in enumerate(VOTE_RING):
+        a = 2 * math.pi * i / n - math.pi / 2
+        x, y = cx + R * math.cos(a), cy + R * math.sin(a)
+        if filled:
+            out.append(f'<circle cx="{x:.4f}" cy="{y:.4f}" r="{dot:.4f}" fill="{INK}"/>')
         else:
-            y += lead * 0.55
+            out.append(f'<circle cx="{x:.4f}" cy="{y:.4f}" r="{dot - stroke / 2:.4f}" fill="none" '
+                       f'stroke="{INK}" stroke-width="{stroke:.4f}"/>')
+    return "\n".join(out)
+
+def wrap(text, font_file, size, width):
+    from PIL import ImageFont
+    font = ImageFont.truetype(str(FONTS / font_file), 1000)
+    lines, cur = [], ""
+    for w in text.split():
+        trial = f"{cur} {w}".strip()
+        if font.getlength(trial) / 1000 * size > width and cur:
+            lines.append(cur); cur = w
+        else:
+            cur = trial
+    return lines + [cur]
+
+def back_text():
+    """Blurb paragraphs, then the last paragraph (author bio) in italic below a dot rule.
+    Laid out as SVG lines: WeasyPrint's SVG has no text wrapping."""
+    paras = BLURB.split("\n\n")
+    blurb, bio = paras[:-1], paras[-1]
+    size, lead, width = 0.152, 0.228, TEXT_RIGHT - TEXT_LEFT
+    out, y = [], BLURB_TOP
+    for k, para in enumerate(blurb):
+        for ln in wrap(para, "EBGaramond-Regular.ttf", size, width):
+            out.append(f'<text x="{TEXT_LEFT}" y="{y:.3f}" font-size="{size}">{html.escape(ln)}</text>')
+            y += lead
+        y += lead * 0.5
+    # a short row of vote dots as the divider
+    y += 0.02
+    for i, filled in enumerate([1, 0, 1, 1, 0]):
+        x = TEXT_LEFT + 0.04 + i * 0.13
+        out.append(f'<circle cx="{x:.3f}" cy="{y:.3f}" r="0.035" fill="{INK}"/>' if filled else
+                   f'<circle cx="{x:.3f}" cy="{y:.3f}" r="0.03" fill="none" stroke="{INK}" stroke-width="0.012"/>')
+    y += 0.33
+    for ln in wrap(bio, "EBGaramond-Italic.ttf", size, width):
+        out.append(f'<text x="{TEXT_LEFT}" y="{y:.3f}" font-size="{size}" font-style="italic">{html.escape(ln)}</text>')
+        y += lead
     return "\n".join(out), y
 
 def fit_title(width, ls_em=0.14):
@@ -172,61 +175,41 @@ def fit_title(width, ls_em=0.14):
     size = width / per_em
     return size, size * ls_em
 
-TITLE_SIZE, TITLE_LS = fit_title(TRIM_W - 2 * SAFE - 0.5)
+TITLE_SIZE, TITLE_LS = fit_title(TRIM_W - 2 * SAFE - 0.7)
 
 def artwork():
-    rng = random.Random(2026)
-    blurb_svg, blurb_end = blurb_paras()
-    spine_size = min(0.3, SPINE * 0.42)
+    text, text_end = back_text()
+    if text_end > BLEED + TRIM_H - BARCODE_INSET - BARCODE_H - 0.6:
+        print("warning: back-cover text runs into the barcode/notice area; shorten cover_blurb.txt")
+    spine_title = min(0.27, SPINE * 0.36)
+    notice_y = BLEED + TRIM_H - SAFE - 0.12
     return f"""
-<defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="{SKY_TOP}"/><stop offset="0.75" stop-color="{SKY_LOW}"/><stop offset="1" stop-color="#2b4466"/>
-  </linearGradient>
-  <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-    <stop offset="0" stop-color="#e9eef5" stop-opacity="0.55"/><stop offset="0.35" stop-color="#c9d6e6" stop-opacity="0.22"/>
-    <stop offset="1" stop-color="#c9d6e6" stop-opacity="0"/>
-  </radialGradient>
-  <radialGradient id="moon" cx="0.42" cy="0.38" r="0.65">
-    <stop offset="0" stop-color="#fbfaf6"/><stop offset="0.7" stop-color="#e6e7e6"/><stop offset="1" stop-color="#cfd5dc"/>
-  </radialGradient>
-  <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="{GROUND}"/><stop offset="1" stop-color="#b9c8d8"/>
-  </linearGradient>
-</defs>
-<rect width="{W}" height="{H}" fill="url(#sky)"/>
-<circle cx="{MOON_CX}" cy="{MOON_CY}" r="{MOON_R * 2.6}" fill="url(#glow)"/>
-<circle cx="{MOON_CX}" cy="{MOON_CY}" r="{MOON_R}" fill="url(#moon)"/>
-<g fill="#b8c2cc" fill-opacity="0.18">
-  <circle cx="{MOON_CX - 0.32}" cy="{MOON_CY - 0.18}" r="0.2"/><circle cx="{MOON_CX + 0.28}" cy="{MOON_CY + 0.3}" r="0.13"/>
-  <circle cx="{MOON_CX + 0.1}" cy="{MOON_CY - 0.45}" r="0.08"/><circle cx="{MOON_CX - 0.15}" cy="{MOON_CY + 0.48}" r="0.1"/>
-</g>
-{snow(rng)}
-{ground()}
+<rect width="{W}" height="{H}" fill="{PAPER}"/>
 
 <!-- front -->
-<g font-family="Snow Serif" fill="#f3f5f8" text-anchor="middle">
-  <text x="{MOON_CX + TITLE_LS / 2}" y="{BLEED + 5.35}" font-size="{TITLE_SIZE:.3f}" letter-spacing="{TITLE_LS:.3f}">SNOWMOON</text>
-  <line x1="{MOON_CX - 0.45}" y1="{BLEED + 5.72}" x2="{MOON_CX + 0.45}" y2="{BLEED + 5.72}" stroke="#f3f5f8" stroke-width="0.01" stroke-opacity="0.7"/>
-  <text x="{MOON_CX}" y="{BLEED + 6.15}" font-size="0.21" font-style="italic" fill-opacity="0.9">a novel</text>
-  <text x="{MOON_CX}" y="{BLEED + 7.0}" font-size="0.27" letter-spacing="0.09">VITALIK BUTERIN</text>
+{ring(FRONT_CX, BLEED + 3.05, 1.6, 0.19, 0.05)}
+<g font-family="Snow Serif" fill="{INK}" text-anchor="middle">
+  <text x="{FRONT_CX + TITLE_LS / 2:.4f}" y="{BLEED + 5.95}" font-size="{TITLE_SIZE:.3f}" letter-spacing="{TITLE_LS:.3f}">SNOWMOON</text>
+  <text x="{FRONT_CX}" y="{BLEED + 6.4}" font-size="0.2" font-style="italic">a novel</text>
 </g>
+<text x="{FRONT_CX + 0.03}" y="{BLEED + TRIM_H - 0.85}" font-family="Snow Sans" font-size="0.15" letter-spacing="0.06"
+      text-anchor="middle" fill="{INK}">VITALIK BUTERIN</text>
 
-<!-- spine: reads top to bottom -->
-<g transform="translate({X_SPINE + SPINE / 2},{BLEED + TRIM_H / 2}) rotate(90)" font-family="Snow Serif"
+<!-- spine: reads top to bottom, with a small vote ring at the head -->
+{ring(X_SPINE + SPINE / 2, BLEED + 0.75, SPINE * 0.26, SPINE * 0.034, SPINE * 0.011)}
+<g transform="translate({X_SPINE + SPINE / 2},{BLEED + TRIM_H / 2 + 0.35}) rotate(90)" fill="{INK}"
    text-anchor="middle" dominant-baseline="central">
-  <text x="-1.75" y="0" font-size="{spine_size}" letter-spacing="0.08" fill="#f3f5f8">SNOWMOON</text>
-  <text x="1.65" y="0" font-size="{spine_size * 0.62}" letter-spacing="0.07" fill="#f3f5f8">VITALIK BUTERIN</text>
+  <text x="-1.45" y="0" font-family="Snow Serif" font-size="{spine_title:.3f}" letter-spacing="0.07">SNOWMOON</text>
+  <text x="1.75" y="0" font-family="Snow Sans" font-size="{spine_title * 0.5:.3f}" letter-spacing="0.05">VITALIK BUTERIN</text>
 </g>
 
 <!-- back -->
-<g font-family="Snow Serif" font-size="0.155" fill="#eef1f5">
-{blurb_svg}
+<g font-family="Snow Serif" fill="{INK}">
+{text}
 </g>
-<line x1="{TEXT_LEFT}" y1="{blurb_end + 0.05}" x2="{TEXT_LEFT + 0.6}" y2="{blurb_end + 0.05}" stroke="#eef1f5" stroke-width="0.008" stroke-opacity="0.6"/>
-<g font-family="Snow Serif" font-size="0.13" font-style="italic" fill="#dde3ea">
-  <text x="{TEXT_LEFT}" y="{blurb_end + 0.35}">Snowmoon is free under the GNU General Public License v3.</text>
-  <text x="{TEXT_LEFT}" y="{blurb_end + 0.55}">Read it online at vitalik.eth.limo/snowmoon</text>
+<g font-family="Snow Serif" font-size="0.115" font-style="italic" fill="{INK}">
+  <text x="{TEXT_LEFT}" y="{notice_y - 0.17:.3f}">Snowmoon is free under the GNU General Public License v3.</text>
+  <text x="{TEXT_LEFT}" y="{notice_y:.3f}">Read it online at vitalik.eth.limo/snowmoon</text>
 </g>
 """
 

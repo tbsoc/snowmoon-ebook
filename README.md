@@ -83,7 +83,7 @@ and use IngramSpark's own template there (its paper is a different thickness).
 | File | What it is |
 |---|---|
 | [`print/cover-template.pdf`](print/cover-template.pdf) | Blank full wrap at exact size with trim, bleed, safe-area, spine-fold and barcode-area guides, for a designer |
-| [`print/cover-draft.pdf`](print/cover-draft.pdf) | Draft type-led cover (night sky, full moon, snow), vector with fonts embedded, uploadable to KDP as is |
+| [`print/cover-draft.pdf`](print/cover-draft.pdf) | Draft cover in two inks, navy on cream: chapter 8's vote ring drawn as the full moon, repeated small on the spine. Vector, fonts embedded, uploadable to KDP as is |
 | [`print/cover-draft-guides.png`](print/cover-draft-guides.png) | Preview of the draft with the guides overlaid |
 | [`print/cover-front.png`](print/cover-front.png) | Front panel only, 150 dpi, for listings and sharing |
 
