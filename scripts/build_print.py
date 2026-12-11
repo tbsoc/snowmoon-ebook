@@ -305,6 +305,8 @@ img {{ display: block; margin: .7em auto; max-width: 100%; height: auto; break-i
 img.sym {{ display: inline; height: 1.1em; width: auto; vertical-align: -0.2em; margin: 0; }}
 img.screen {{ margin: .9em auto; }}
 .keyframes img {{ margin: .35em auto; }}
+.keyframes .kf {{ break-inside: avoid; }}
+.device-view.has-keyframes {{ break-inside: auto; }}  /* three sheets are taller than a page: break between them */
 .caption {{ text-indent: 0; text-align: center; font-style: italic; font-size: .88em; margin-top: .3em; }}
 .who {{ font-family: 'Snow Sans', sans-serif; font-size: .62em; font-weight: bold; text-transform: uppercase;
   letter-spacing: .08em; margin-right: .35em; }}
