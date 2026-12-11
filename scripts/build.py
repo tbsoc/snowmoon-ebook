@@ -286,13 +286,21 @@ def swap_svgs(n, fragment):
                 img = s.new_tag("img", src=f"images/{f}", alt="Key frames of animation")
                 img["class"] = "eink"
                 img["style"] = "width:100%"
-                wrap.append(img)
+                kf = s.new_tag("div")  # one block per sheet: Kobo's RMSDK keeps a div whole, not a bare img
+                kf["class"] = "kf"
+                kf.append(img)
+                wrap.append(kf)
                 images.append(f)
             cap = s.new_tag("p")
             cap["class"] = "caption"
             cap.string = shot["caption"]
             wrap.append(cap)
             v.replace_with(wrap)
+            # The three sheets are taller than one page; a no-break screen that tall makes
+            # Kobo's RMSDK repeat sheets across page breaks, so let this one break between sheets.
+            dv = wrap.find_parent(class_="device-view")
+            if dv:
+                dv["class"] = dv.get("class", []) + ["has-keyframes"]
             continue
         pct = min(100, max(55, round(shot["w"] / 420 * 100)))
         img = s.new_tag("img", src=f"images/{shot['file']}", alt="Illustration")
@@ -418,7 +426,9 @@ body { margin: 0 .3em; }
 img.eink { display: block; margin: .6em auto; max-width: 100%; height: auto; }
 table { border-collapse: collapse; border: 1px solid #000; }
 th, td { border: 1px solid #000; }
-.keyframes img { page-break-inside: avoid; margin: .4em auto; }
+.keyframes img { margin: .4em auto; }
+.keyframes .kf { page-break-inside: avoid; break-inside: avoid; }
+.device-view.has-keyframes { page-break-inside: auto; break-inside: auto; }
 img.screen { width: 100%; margin: 1em auto; }
 /* No light text anywhere on e-ink: datelines and separators in black / dark gray */
 body { color: #000; }
