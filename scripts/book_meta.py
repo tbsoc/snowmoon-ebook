@@ -7,4 +7,5 @@ PUB = {
     "publisher": "Bread Cooperative Publishing",
     "isbn": "",  # empty: the copyright page leaves the ISBN line out (KDP accepts this)
     "edition": "First print edition, 2026",
+    "modified": "2026",  # year this edition's changes were made (GPL section 5a)
 }

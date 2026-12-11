@@ -327,8 +327,11 @@ The words are unchanged from the author&#8217;s original, published at {SOURCE_U
 For this edition, quotation marks and dashes are set typographically, the illustrations and in-story screens have been redrawn in black and white,
 color-only cues have been replaced with shapes and small speaker labels, and the animation in
 chapter&#160;4 is shown as key frames.</p>
-<p>The files and scripts used to make this edition, which form its source under the license,
-are available at {REPO_URL}.</p>
+<p>This edition was modified from the author&#8217;s original in {PUB["modified"]} by {html.escape(PUB["publisher"])}.</p>
+<p><em>Source.</em> The complete source for this edition (the author&#8217;s original text and the files and
+scripts used to typeset and print it) is available free at {REPO_URL}. {html.escape(PUB["publisher"])} will
+keep it available there, or provide it on request, to anyone who has a copy of this book, for at least
+three years after this edition was last sold.</p>
 <p>Set in EB Garamond, with JetBrains Mono, Inter and TeX Gyre Chorus.</p>
 <p>Published by {ph(PUB["publisher"])}<br/>
 {f'ISBN {ph(PUB["isbn"])}<br/>' if PUB["isbn"] else ""}

@@ -6,7 +6,8 @@ The text is unchanged; only formatting and illustrations are adapted per edition
 
 *Snowmoon* is released by its author under the **GNU General Public License v3**
 (see [`LICENSE.txt`](LICENSE.txt)). Everything in this repository is distributed under the
-same license, including the build scripts.
+same license, including the build scripts. [`PROCESS.md`](PROCESS.md) describes how the editions were
+made, including the AI assistance, as the author asks of adaptations.
 
 ## Editions
 
